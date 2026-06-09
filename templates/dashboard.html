@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-success">
+  <div class="container-fluid">
+    <img src="{{url_for('static', filename='images/logo.webp')}}" alt="🌾" class="img-fluid" style="max-height: 50px;">
+    <span class="navbar-brand fw-bold fs-1">🌾 Smart Agriculture</span>
+    <a href="/disease" class="btn btn-light btn-sm">Disease Detection</a>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- Crop Prediction -->
+    <div class="card shadow p-4 mb-4">
+        <h4 class="text-success mb-3">🌱 Crop Recommendation & Yield Prediction</h4>
+        <form action="/predict" method="POST" class="row g-3">
+
+            <div class="col-md-3">
+                Nitrogen:<input type="number" step="any" name="N" class="form-control" placeholder="Nitrogen kg/ha" required>
+            </div>
+            <div class="col-md-3">
+                Phosphorus:<input type="number" step="any" name="P" class="form-control" placeholder="Phosphorus kg/ha" required>
+            </div>
+            <div class="col-md-3">
+                Potassium:<input type="number" step="any" name="K" class="form-control" placeholder="Potassium kg/ha" required>
+            </div>
+            <div class="col-md-3">
+                Temperature:<input type="number" step="any" name="temperature" class="form-control" placeholder="Temperature °C" required>
+            </div>
+            <div class="col-md-3">
+                Humidity:<input type="number" step="any" name="humidity" class="form-control" placeholder="Humidity %" required>
+            </div>
+            <div class="col-md-3">
+                pH Value:<input type="number" step="any" name="ph" class="form-control" placeholder="pH Value (0.0 - 14.0)" required>
+            </div>
+            <div class="col-md-3">
+                Rainfall:<input type="number" step="any" name="rainfall" class="form-control" placeholder="Rainfall mm" required>
+            </div>
+
+            <div class="col-md-3">
+                Select Language: <select name="language" class="form-select">
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="Tamil">Tamil</option>
+                </select>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success px-5 shadow">Predict Crop</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Weather Section -->
+    <div class="card shadow p-4">
+        <h4 class="text-primary mb-3">🌦 Weather Information</h4>
+        <form action="/weather" method="POST" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="city" class="form-control" placeholder="Enter City Name" required>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary">Check Weather</button>
+            </div>
+        </form>
+        </div>
+
+        <div class="card shadow p-4 mt-4">
+        {% if prediction %}
+        <div class="card mt-4 shadow position-relative">
+            <div class="card-body">
+
+            <!-- Close Button -->
+            <button type="button" 
+                class="btn-close position-absolute top-0 end-0 m-3" 
+                data-bs-dismiss="card" 
+                onclick="this.closest('.card').remove();">
+            </button>
+
+            <h4 class="text-success">🌾 Predicted Crop: {{ prediction }}</h4>
+            <p><strong>Confidence:</strong> {{ confidence }}%</p>
+
+            </div>
+        </div>
+{% endif %}
+
+{% if crop_info %}
+<div class="card mt-4 shadow position-relative">
+    <div class="card-body">
+
+        <button type="button"
+                class="btn-close position-absolute top-0 end-0 m-3"
+                onclick="this.closest('.card').remove();">
+        </button>
+
+        <h4 class="text-primary">🧠 AI Crop Analysis</h4>
+
+        <div style="white-space: pre-line; line-height:1.8;">
+            {{ crop_info }}
+        </div>
+
+    </div>
+</div>
+{% endif %}
+
+{% if fertilizer %}
+<div class="card mt-4 shadow position-relative">
+  <div class="card-body">
+
+    <button type="button" 
+            class="btn-close position-absolute top-0 end-0 m-3" 
+            onclick="this.closest('.card').remove();">
+    </button>
+
+    <h4 class="text-warning">🧪 Fertilizer Recommendation</h4>
+    <ul>
+      {% for tip in fertilizer %}
+        <li>{{ tip }}</li>
+      {% endfor %}
+    </ul>
+
+  </div>
+</div>
+</div>
+{% endif %}
+{% if current %}
+<div class="card mt-4 shadow position-relative">
+    <div class="card-body">
+
+        <button type="button"
+                class="btn-close position-absolute top-0 end-0 m-3"
+                onclick="this.closest('.card').remove();">
+        </button>
+
+        <h4 class="text-primary">🌦 Current Weather - {{ city }}</h4>
+        <p><strong>Temperature:</strong> {{ current.temperature }} °C</p>
+        <p><strong>Humidity:</strong> {{ current.humidity }} %</p>
+        <p><strong>Condition:</strong> {{ current.description }}</p>
+
+        <hr>
+
+        <h5>📅 5-Day Forecast</h5>
+        {% for day in forecast %}
+            <div class="border p-2 mb-2 rounded">
+                <p><strong>{{ day.date }}</strong></p>
+                <p>Temp: {{ day.temperature }}°C</p>
+                <p>Humidity: {{ day.humidity }}%</p>
+                <p>{{ day.description }}</p>
+            </div>
+        {% endfor %}
+
+        <hr>
+
+        <h5>📊 Past 3 Months Average</h5>
+        {% if past_avg %}
+            <p><strong>Average Temp:</strong> {{ past_avg.avg_temp }}°C</p>
+            <p><strong>Average Humidity:</strong> {{ past_avg.avg_humidity }}%</p>
+        {% else %}
+            <p>Past data not available</p>
+        {% endif %}
+
+    </div>
+</div>
+{% endif %}
+
+{% if weather_error %}
+<div class="alert alert-danger mt-4">
+    <p>{{ weather_error }}</p>
+</div>
+{% endif %}
+    
+
+</div>
+
+</body>
+</html>

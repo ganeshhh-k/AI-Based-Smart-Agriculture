@@ -1,0 +1,17 @@
+<h2>📜 Prediction History</h2>
+
+<table class="table table-bordered">
+<tr>
+<th>Crop</th>
+<th>Confidence</th>
+<th>Date</th>
+</tr>
+
+{% for row in history %}
+<tr>
+<td>{{ row[9] }}</td>
+<td>{{ row[10] }} %</td>
+<td>{{ row[11] }}</td>
+</tr>
+{% endfor %}
+</table>
