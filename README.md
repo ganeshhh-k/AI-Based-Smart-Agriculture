@@ -21,7 +21,7 @@ An intelligent agriculture system that uses machine learning and AI to predict c
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/ganeshhh-k/AI-Based-Smart-Agriculture
 cd smart-agriculture
 ```
 
